@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Détail de la Session - Assiduité+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <h1 class="h2">Détail de la session</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'session_list' %}" class="btn btn-outline-gold me-2">
+            <i class="bi bi-arrow-left me-1"></i>Retour aux sessions
+        </a>
+        <a href="{% url 'edit_session' session.id %}" class="btn btn-gold me-2">
+            <i class="bi bi-pencil me-1"></i>Modifier
+        </a>
+        {% if session.status == 'active' %}
+        <a href="{% url 'deactivate_session' session.id %}" class="btn btn-outline-danger me-2">
+            <i class="bi bi-pause me-1"></i>Désactiver
+        </a>
+        {% else %}
+        <a href="{% url 'activate_session' session.id %}" class="btn btn-outline-success me-2">
+            <i class="bi bi-play me-1"></i>Activer
+        </a>
+        {% endif %}
+        <a href="{% url 'attendance_list' session.id %}" class="btn btn-outline-primary">
+            <i class="bi bi-clipboard-check me-1"></i>Voir les présences
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="m-0"><i class="bi bi-info-circle me-2"></i>Informations de la session</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Cours:</div>
+                    <div class="col-sm-8">{{ session.course.name }} ({{ session.course.code }})</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Salle:</div>
+                    <div class="col-sm-8">{{ session.classroom }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Date:</div>
+                    <div class="col-sm-8">{{ session.scheduled_date|date:"d/m/Y" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Heure:</div>
+                    <div class="col-sm-8">{{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Durée:</div>
+                    <div class="col-sm-8">{{ session.duration }} minutes</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Statut:</div>
+                    <div class="col-sm-8">
+                        {% if session.status == 'active' %}
+                        <span class="badge bg-success">Active</span>
+                        {% elif session.status == 'planned' %}
+                        <span class="badge bg-warning text-dark">Planifiée</span>
+                        {% elif session.status == 'completed' %}
+                        <span class="badge bg-secondary">Terminée</span>
+                        {% else %}
+                        <span class="badge bg-danger">Annulée</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if session.latitude and session.longitude %}
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Localisation:</div>
+                    <div class="col-sm-8">
+                        {{ session.latitude }}, {{ session.longitude }}
+                        <br>
+                        <small class="text-muted">Rayon de tolérance: {{ session.radius }} mètres</small>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="m-0"><i class="bi bi-people me-2"></i>Statistiques de présence</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-4">
+                    <div class="col-4">
+                        <div class="h3 text-primary">{{ present_count }}</div>
+                        <div class="text-muted">Présents</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h3 text-warning">{{ late_count }}</div>
+                        <div class="text-muted">Retards</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h3 text-danger">{{ absent_count }}</div>
+                        <div class="text-muted">Absents</div>
+                    </div>
+                </div>
+                
+                <div class="progress mb-3" style="height: 20px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ present_percentage }}%" aria-valuenow="{{ present_percentage }}" aria-valuemin="0" aria-valuemax="100">{{ present_percentage }}%</div>
+                    <div class="progress-bar bg-warning" role="progressbar" style="width: {{ late_percentage }}%" aria-valuenow="{{ late_percentage }}" aria-valuemin="0" aria-valuemax="100">{{ late_percentage }}%</div>
+                    <div class="progress-bar bg-danger" role="progressbar" style="width: {{ absent_percentage }}%" aria-valuenow="{{ absent_percentage }}" aria-valuemin="0" aria-valuemax="100">{{ absent_percentage }}%</div>
+                </div>
+                
+                <div class="d-grid">
+                    <a href="{% url 'attendance_list' session.id %}" class="btn btn-gold">
+                        <i class="bi bi-clipboard-check me-1"></i>Voir le détail des présences
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0"><i class="bi bi-clock-history me-2"></i>Informations temporelles</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-5 fw-bold">Créée le:</div>
+                    <div class="col-sm-7">{{ session.created_at|date:"d/m/Y à H:i" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-5 fw-bold">Modifiée le:</div>
+                    <div class="col-sm-7">{{ session.updated_at|date:"d/m/Y à H:i" }}</div>
+                </div>
+                {% if session.status == 'active' %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Cette session est actuellement active. Les étudiants peuvent marquer leur présence.
+                </div>
+                {% elif session.status == 'planned' %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-clock me-2"></i>
+                    Cette session est planifiée. Elle devra être activée pour permettre aux étudiants de marquer leur présence.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

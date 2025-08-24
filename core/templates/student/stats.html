@@ -1,0 +1,89 @@
+{% extends 'student/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h1 class="h2">Mes statistiques de présence</h1>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <h2 class="text-success">{{ stats.present }}</h2>
+                <h5 class="card-title">Présences</h5>
+                <p class="text-muted">{{ present_percentage|floatformat:1 }}% des sessions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+                <h2 class="text-warning">{{ stats.late }}</h2>
+                <h5 class="card-title">Retards</h5>
+                <p class="text-muted">{{ late_percentage|floatformat:1 }}% des sessions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-times-circle fa-3x text-danger mb-3"></i>
+                <h2 class="text-danger">{{ stats.absent }}</h2>
+                <h5 class="card-title">Absences</h5>
+                <p class="text-muted">{{ absent_percentage|floatformat:1 }}% des sessions</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Détail par cours</h5>
+            </div>
+            <div class="card-body">
+                {% if course_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Cours</th>
+                                    <th>Présences</th>
+                                    <th>Retards</th>
+                                    <th>Absences</th>
+                                    <th>Taux de présence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for course in course_stats %}
+                                    <tr>
+                                        <td>{{ course.name }}</td>
+                                        <td>{{ course.present }}</td>
+                                        <td>{{ course.late }}</td>
+                                        <td>{{ course.absent }}</td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-success" role="progressbar" 
+                                                     style="width: {{ course.presence_rate }}%" 
+                                                     aria-valuenow="{{ course.presence_rate }}" 
+                                                     aria-valuemin="0" aria-valuemax="100">
+                                                    {{ course.presence_rate|floatformat:1 }}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Aucune donnée de présence disponible.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des présences{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2>Historique des présences</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Étudiant</th>
+          <th>Cours</th>
+          <th>Date</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for presence in presences %}
+        <tr>
+          <td>{{ presence.etudiant }}</td>
+          <td>{{ presence.session.cours }}</td>
+          <td>{{ presence.session.date }}</td>
+          <td>{{ presence.statut }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">Aucune présence enregistrée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

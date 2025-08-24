@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+  <header>
+    <h1>🎓 Gestion d’Assiduité</h1>
+  </header>
+
+  <div class="container text-center">
+    <p>Suivi intelligent des présences par géolocalisation</p>
+    <a href="{% url 'login' %}" class="btn-yellow">Connexion</a>
+    <a href="{% url 'register' %}" class="btn-yellow">Inscription</a>
+  </div>
+
+  <footer>
+    &copy; 2025 - Projet de fin de cycle | Adriane Ngouabé
+  </footer>
+{% endblock %}

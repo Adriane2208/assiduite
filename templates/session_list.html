@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Sessions de cours{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2>Sessions programmées</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Cours</th>
+          <th>Date</th>
+          <th>Heure</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for session in sessions %}
+        <tr>
+          <td>{{ session.cours.nom }}</td>
+          <td>{{ session.date }}</td>
+          <td>{{ session.heure }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">Aucune session programmée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

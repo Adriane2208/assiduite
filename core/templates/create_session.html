@@ -1,0 +1,639 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assiduité+ - Créer une Session</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --midnight-blue: #0A1931;
+            --dark-blue: #185ADB;
+            --gold: #FFC107;
+            --light-gold: #FFD700;
+            --white: #FFFFFF;
+            --light-gray: #F8F9FA;
+            --dark-gray: #5A5C69;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--midnight-blue);
+        }
+        
+        /* Navigation */
+        .navbar {
+            background-color: var(--midnight-blue) !important;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--midnight-blue) 10%, var(--dark-blue) 100%);
+            color: var(--white);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar .nav-item {
+            margin-bottom: 0.25rem;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--white);
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--white);
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Cartes */
+        .card {
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, var(--dark-blue) 100%);
+            color: var(--white);
+            border-radius: 0.75rem 0.75rem 0 0 !important;
+            border: none;
+            font-weight: 600;
+        }
+        
+        /* Boutons */
+        .btn-gold {
+            background-color: var(--gold);
+            color: var(--midnight-blue);
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-gold:hover {
+            background-color: var(--light-gold);
+            color: var(--midnight-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-outline-gold {
+            background-color: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline-gold:hover {
+            background-color: var(--gold);
+            color: var(--midnight-blue);
+            transform: translateY(-2px);
+        }
+        
+        /* Formulaires */
+        .form-control, .form-select {
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--midnight-blue);
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Messages Django */
+        .alert {
+            border-radius: 0.75rem;
+            border: none;
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Style pour le formulaire Django */
+        .django-form-row {
+            margin-bottom: 1.5rem;
+        }
+        
+        .django-form-label {
+            font-weight: 600;
+            color: var(--midnight-blue);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .django-form-errors {
+            color: #e74a3b;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .django-form-help {
+            color: var(--dark-gray);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        /* Géolocalisation */
+        .geolocation-status {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        
+        .geolocation-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .geolocation-error {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        
+        .geolocation-waiting {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre de navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dashboard_prof' %}">
+                <i class="bi bi-geo-alt-fill me-2"></i>Assiduité+
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-badge me-1"></i> {{ user.get_full_name|default:user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Structure principale -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard_prof' %}">
+                                <i class="bi bi-speedometer2 me-2"></i>
+                                Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{% url 'ajouter_session' %}">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Créer une session
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'session_list' %}">
+                                <i class="bi bi-list-check me-2"></i>
+                                Mes sessions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'liste_etudiants' %}">
+                                <i class="bi bi-people me-2"></i>
+                                Mes étudiants
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'stats' %}">
+                                <i class="bi bi-graph-up me-2"></i>
+                                Statistiques
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                        <span>Historique</span>
+                    </h6>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'past_sessions' %}">
+                                <i class="bi bi-calendar-week me-2"></i>
+                                Sessions passées
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'reports' %}">
+                                <i class="bi bi-journal-text me-2"></i>
+                                Rapports
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Contenu principal -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <!-- Messages Django -->
+                {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- En-tête de page -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                    <h1 class="h2">Créer une session d'appel</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a href="{% url 'session_list' %}" class="btn btn-outline-gold me-2">
+                            <i class="bi bi-arrow-left me-1"></i>Retour aux sessions
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Formulaire de création de session -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card animate-fadeIn mb-4">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-geo-alt me-2"></i>Nouvelle session d'appel</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    
+                                    <!-- Affichage des erreurs générales du formulaire -->
+                                    {% if form.non_field_errors %}
+                                    <div class="alert alert-danger">
+                                        {% for error in form.non_field_errors %}
+                                        {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <!-- Champ Cours existant -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.course.id_for_label }}" class="django-form-label">
+                                                    Cours existant
+                                                </label>
+                                                {{ form.course }}
+                                                {% if form.course.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.course.errors }}
+                                                </div>
+                                                {% endif %}
+                                                <div class="django-form-help">
+                                                    Sélectionnez un cours existant dans la liste
+                                                </div>
+                                            </div>
+
+                                            <!-- Séparateur -->
+                                            <div class="text-center my-4">
+                                                <span class="text-muted fw-bold">OU</span>
+                                            </div>
+
+                                            <!-- Champ Saisie manuelle -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.new_course_name.id_for_label }}" class="django-form-label">
+                                                    {{ form.new_course_name.label }}
+                                                </label>
+                                                {{ form.new_course_name }}
+                                                {% if form.new_course_name.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.new_course_name.errors }}
+                                                </div>
+                                                {% endif %}
+                                                <div class="django-form-help">
+                                                    Saisissez le nom du cours si vous ne le trouvez pas dans la liste
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Champ Salle -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.classroom.id_for_label }}" class="django-form-label">
+                                                    Salle {% if form.classroom.field.required %}<span class="text-danger">*</span>{% endif %}
+                                                </label>
+                                                {{ form.classroom }}
+                                                {% if form.classroom.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.classroom.errors }}
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <!-- Champ Date -->
+                                                    <div class="django-form-row">
+                                                        <label for="{{ form.scheduled_date.id_for_label }}" class="django-form-label">
+                                                            Date {% if form.scheduled_date.field.required %}<span class="text-danger">*</span>{% endif %}
+                                                        </label>
+                                                        {{ form.scheduled_date }}
+                                                        {% if form.scheduled_date.errors %}
+                                                        <div class="django-form-errors">
+                                                            {{ form.scheduled_date.errors }}
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <!-- Champ Heure de début -->
+                                                    <div class="django-form-row">
+                                                        <label for="{{ form.start_time.id_for_label }}" class="django-form-label">
+                                                            Heure de début {% if form.start_time.field.required %}<span class="text-danger">*</span>{% endif %}
+                                                        </label>
+                                                        {{ form.start_time }}
+                                                        {% if form.start_time.errors %}
+                                                        <div class="django-form-errors">
+                                                            {{ form.start_time.errors }}
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Champ Heure de fin -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.end_time.id_for_label }}" class="django-form-label">
+                                                    Heure de fin {% if form.end_time.field.required %}<span class="text-danger">*</span>{% endif %}
+                                                </label>
+                                                {{ form.end_time }}
+                                                {% if form.end_time.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.end_time.errors }}
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <!-- Champ Géolocalisation -->
+                                            <div class="django-form-row">
+                                                <label class="django-form-label">
+                                                    Géolocalisation <span class="text-danger">*</span>
+                                                </label>
+                                                <div class="border rounded-3 p-3 text-center mb-3" style="background-color: #f8f9fa; min-height: 200px;">
+                                                    <i class="bi bi-geo-alt-fill text-primary" style="font-size: 3rem;"></i>
+                                                    <p class="mt-2">Cliquez pour capturer votre position actuelle</p>
+                                                    <button type="button" class="btn btn-gold mt-2" onclick="captureLocation()">
+                                                        <i class="bi bi-geo-alt me-1"></i>Capturer la position
+                                                    </button>
+                                                    <div id="geolocation-status" class="geolocation-status geolocation-waiting mt-3">
+                                                        <i class="bi bi-info-circle me-1"></i>Position non capturée
+                                                    </div>
+                                                    <small class="text-muted d-block mt-2">Rayon de tolérance: 50 mètres</small>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <!-- Champ Latitude -->
+                                                    <div class="django-form-row">
+                                                        <label for="{{ form.latitude.id_for_label }}" class="django-form-label">
+                                                            Latitude
+                                                        </label>
+                                                        {{ form.latitude }}
+                                                        {% if form.latitude.errors %}
+                                                        <div class="django-form-errors">
+                                                            {{ form.latitude.errors }}
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <!-- Champ Longitude -->
+                                                    <div class="django-form-row">
+                                                        <label for="{{ form.longitude.id_for_label }}" class="django-form-label">
+                                                            Longitude
+                                                        </label>
+                                                        {{ form.longitude }}
+                                                        {% if form.longitude.errors %}
+                                                        <div class="django-form-errors">
+                                                            {{ form.longitude.errors }}
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Champ Rayon -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.radius.id_for_label }}" class="django-form-label">
+                                                    Rayon de tolérance (mètres)
+                                                </label>
+                                                {{ form.radius }}
+                                                {% if form.radius.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.radius.errors }}
+                                                </div>
+                                                {% endif %}
+                                                <div class="django-form-help">
+                                                    Distance maximale autorisée pour marquer la présence
+                                                </div>
+                                            </div>
+
+                                            <!-- Champ Statut -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.status.id_for_label }}" class="django-form-label">
+                                                    Statut de la session
+                                                </label>
+                                                {{ form.status }}
+                                                {% if form.status.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.status.errors }}
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-end mt-4">
+                                        <a href="{% url 'session_list' %}" class="btn btn-outline-gold me-2">
+                                            <i class="bi bi-x-circle me-1"></i>Annuler
+                                        </a>
+                                        <button type="submit" class="btn btn-gold">
+                                            <i class="bi bi-check-circle me-1"></i>Créer la session
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Script pour capturer la géolocalisation
+        function captureLocation() {
+            if ("geolocation" in navigator) {
+                const statusElement = document.getElementById('geolocation-status');
+                statusElement.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Capture en cours...';
+                statusElement.className = 'geolocation-status geolocation-waiting mt-3';
+                
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        // Remplir les champs latitude et longitude
+                        document.getElementById('{{ form.latitude.id_for_label }}').value = position.coords.latitude;
+                        document.getElementById('{{ form.longitude.id_for_label }}').value = position.coords.longitude;
+                        
+                        // Mettre à jour le statut
+                        statusElement.innerHTML = `<i class="bi bi-check-circle me-1"></i>Position capturée (précision: ${Math.round(position.coords.accuracy)}m)`;
+                        statusElement.className = 'geolocation-status geolocation-success mt-3';
+                    },
+                    function(error) {
+                        let errorMessage;
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMessage = "Permission refusée. Autorisez la géolocalisation.";
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMessage = "Position indisponible. Vérifiez votre connexion.";
+                                break;
+                            case error.TIMEOUT:
+                                errorMessage = "Délai dépassé. Réessayez.";
+                                break;
+                            default:
+                                errorMessage = "Erreur inconnue.";
+                        }
+                        
+                        statusElement.innerHTML = `<i class="bi bi-x-circle me-1"></i>${errorMessage}`;
+                        statusElement.className = 'geolocation-status geolocation-error mt-3';
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            } else {
+                alert("La géolocalisation n'est pas supportée par votre navigateur.");
+            }
+        }
+
+        // Script pour améliorer l'expérience utilisateur
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ajouter des classes Bootstrap aux champs de formulaire Django
+            const formFields = document.querySelectorAll('input, select, textarea');
+            formFields.forEach(field => {
+                if (!field.classList.contains('form-control') && field.tagName !== 'BUTTON') {
+                    field.classList.add('form-control');
+                }
+            });
+            
+            // Définir la date du jour comme valeur par défaut si le champ est vide
+            const dateField = document.getElementById('{{ form.scheduled_date.id_for_label }}');
+            if (dateField && !dateField.value) {
+                const today = new Date();
+                const formattedDate = today.toISOString().split('T')[0];
+                dateField.value = formattedDate;
+            }
+            
+            // Définir l'heure actuelle + 5 minutes comme valeur par défaut pour start_time
+            const startTimeField = document.getElementById('{{ form.start_time.id_for_label }}');
+            if (startTimeField && !startTimeField.value) {
+                const now = new Date();
+                const nextFiveMinutes = new Date(now.getTime() + 5 * 60000);
+                const hours = nextFiveMinutes.getHours().toString().padStart(2, '0');
+                const minutes = nextFiveMinutes.getMinutes().toString().padStart(2, '0');
+                startTimeField.value = `${hours}:${minutes}`;
+            }
+            
+            // Définir l'heure actuelle + 1h45 comme valeur par défaut pour end_time
+            const endTimeField = document.getElementById('{{ form.end_time.id_for_label }}');
+            if (endTimeField && !endTimeField.value) {
+                const now = new Date();
+                const nextHour45 = new Date(now.getTime() + 105 * 60000); // 1h45 = 105 minutes
+                const hours = nextHour45.getHours().toString().padStart(2, '0');
+                const minutes = nextHour45.getMinutes().toString().padStart(2, '0');
+                endTimeField.value = `${hours}:${minutes}`;
+            }
+
+            // Logique pour gérer l'affichage des champs cours
+            const courseSelect = document.getElementById('{{ form.course.id_for_label }}');
+            const newCourseInput = document.getElementById('{{ form.new_course_name.id_for_label }}');
+            
+            if (courseSelect && newCourseInput) {
+                // Désactiver un champ quand l'autre est rempli
+                function toggleFields() {
+                    if (courseSelect.value) {
+                        newCourseInput.disabled = true;
+                        newCourseInput.placeholder = "Désactivé - un cours est sélectionné";
+                    } else if (newCourseInput.value) {
+                        courseSelect.disabled = true;
+                    } else {
+                        newCourseInput.disabled = false;
+                        courseSelect.disabled = false;
+                        newCourseInput.placeholder = "Ex: Mathématiques Avancées L2";
+                    }
+                }
+                
+                // Écouter les changements
+                courseSelect.addEventListener('change', toggleFields);
+                newCourseInput.addEventListener('input', toggleFields);
+                
+                // Initialiser l'état
+                toggleFields();
+            }
+        });
+    </script>
+</body>
+</html>

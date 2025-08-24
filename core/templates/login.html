@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Connexion - EduTrack{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        padding: 20px;
+        background: url('{% static "images/background.jpg" %}') no-repeat center center fixed;
+        background-size: cover;
+    }
+    
+    .auth-card {
+        background-color: rgba(11, 29, 58, 0.95);
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        max-width: 450px;
+        border: 2px solid #ffd700;
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #ffffff;
+    }
+    
+    .auth-header h2 {
+        color: #ffd700;
+        font-weight: bold;
+    }
+    
+    .form-control {
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem;
+        border: 2px solid #1e3a5f;
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #ffd700;
+        background-color: rgba(255, 255, 255, 0.15);
+        color: #ffffff;
+        box-shadow: 0 0 0 0.25rem rgba(255, 215, 0, 0.25);
+    }
+    
+    .form-control::placeholder {
+        color: #cccccc;
+    }
+    
+    .form-select {
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem;
+        border: 2px solid #1e3a5f;
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+    }
+    
+    .form-select:focus {
+        border-color: #ffd700;
+        box-shadow: 0 0 0 0.25rem rgba(255, 215, 0, 0.25);
+    }
+    
+    .btn-yellow {
+        background-color: #ffd700;
+        color: #0b1d3a;
+        border: none;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s;
+        width: 100%;
+    }
+    
+    .btn-yellow:hover {
+        background-color: #e6c200;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .alert-error {
+        background-color: rgba(220, 53, 69, 0.2);
+        color: #ff6b6b;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .register-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #cccccc;
+    }
+    
+    .register-link a {
+        color: #ffd700;
+        text-decoration: none;
+        font-weight: bold;
+    }
+    
+    .register-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2><i class="bi bi-geo-alt-fill me-2"></i>Assiduité+</h2>
+            <p>Connectez-vous à votre compte</p>
+        </div>
+        
+        {% if error %}
+        <div class="alert-error">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <input type="text" name="username" class="form-control" placeholder="Nom d'utilisateur" required 
+                       value="{{ request.POST.username }}">
+            </div>
+            
+            <div class="mb-3">
+                <input type="password" name="password" class="form-control" placeholder="Mot de passe" required>
+            </div>
+            
+            <div class="mb-4">
+                <select name="role" class="form-select" required>
+                    <option value="">Sélectionnez votre rôle</option>
+                    <option value="admin" {% if request.POST.role == 'admin' %}selected{% endif %}>Administrateur</option>
+                    <option value="prof" {% if request.POST.role == 'prof' %}selected{% endif %}>Professeur</option>
+                    <option value="etudiant" {% if request.POST.role == 'etudiant' %}selected{% endif %}>Étudiant</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-yellow">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+            </button>
+        </form>
+        
+        <div class="register-link">
+            <p>Vous n'avez pas de compte? <a href="{% url 'register' %}">Inscrivez-vous ici</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Conserver la sélection du rôle en cas d'erreur
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleSelect = document.querySelector('select[name="role"]');
+        const urlParams = new URLSearchParams(window.location.search);
+        const roleParam = urlParams.get('role');
+        
+        if (roleParam && ['admin', 'prof', 'etudiant'].includes(roleParam)) {
+            roleSelect.value = roleParam;
+        }
+    });
+</script>
+{% endblock %}

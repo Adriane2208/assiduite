@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sessions Passées - Assiduité+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <h1 class="h2">Sessions passées</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'create_session' %}" class="btn btn-gold me-2">
+            <i class="bi bi-plus-circle me-1"></i>Nouvelle session
+        </a>
+        <a href="{% url 'session_list' %}" class="btn btn-outline-gold">
+            <i class="bi bi-list-check me-1"></i>Sessions actives
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card animate-fadeIn">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0"><i class="bi bi-calendar-week me-2"></i>Historique des sessions</h5>
+                <span class="badge bg-primary">{{ past_sessions.count }} session{{ past_sessions.count|pluralize }}</span>
+            </div>
+            <div class="card-body">
+                {% if past_sessions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Cours</th>
+                                <th>Salle</th>
+                                <th>Date/Heure</th>
+                                <th>Durée</th>
+                                <th>Présences</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for session in past_sessions %}
+                            <tr>
+                                <td>{{ session.course.name }}</td>
+                                <td>{{ session.classroom }}</td>
+                                <td>{{ session.scheduled_date|date:"d/m/Y" }} {{ session.start_time|time:"H:i" }}</td>
+                                <td>{{ session.duration }} min</td>
+                                <td>
+                                    {% widthratio session.attendance_set.count session.course.enrollment_set.count 100 as percentage %}
+                                    {{ session.attendance_set.count }}/{{ session.course.enrollment_set.count }} ({{ percentage }}%)
+                                </td>
+                                <td>
+                                    {% if session.status == 'completed' %}
+                                    <span class="badge bg-secondary">Terminée</span>
+                                    {% elif session.status == 'cancelled' %}
+                                    <span class="badge bg-danger">Annulée</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'session_detail' session.id %}" class="btn btn-sm btn-gold">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'attendance_list' session.id %}" class="btn btn-sm btn-outline-gold">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mt-4">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-calendar-x" style="font-size: 3rem; color: #6c757d;"></i>
+                    <p class="mt-3">Aucune session passée pour le moment</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

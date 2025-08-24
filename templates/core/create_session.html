@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Ajouter une session{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2>Créer une session de cours</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn-yellow">Créer la session</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

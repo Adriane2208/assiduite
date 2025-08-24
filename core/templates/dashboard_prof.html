@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord Professeur{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <h1 class="h2">Tableau de bord Professeur</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'ajouter_session' %}" class="btn btn-gold me-2">
+            <i class="bi bi-plus-circle me-1"></i>Créer une session
+        </a>
+    </div>
+</div>
+
+<!-- Cartes de statistiques -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Sessions actives
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_sessions_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-calendar-check fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Total des étudiants
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_students }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Présences aujourd'hui
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ today_attendances }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Cours enseignés
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_courses }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-book fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sessions récentes -->
+<div class="row">
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Sessions récentes</h6>
+                <a href="{% url 'session_list' %}" class="btn btn-sm btn-gold">Voir tout</a>
+            </div>
+            <div class="card-body">
+                {% if recent_sessions %}
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Cours</th>
+                                <th>Salle</th>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for session in recent_sessions %}
+                            <tr>
+                                <td>{{ session.course.name }}</td>
+                                <td>{{ session.classroom }}</td>
+                                <td>{{ session.scheduled_date|date:"d/m/Y" }}</td>
+                                <td>{{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</td>
+                                <td>
+                                    {% if session.status == 'active' %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% elif session.status == 'completed' %}
+                                    <span class="badge bg-secondary">Terminée</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">Planifiée</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">Aucune session récente</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Actions rapides</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'ajouter_session' %}" class="btn btn-gold mb-2">
+                        <i class="bi bi-plus-circle me-2"></i>Créer une session
+                    </a>
+                    <a href="{% url 'session_list' %}" class="btn btn-outline-gold mb-2">
+                        <i class="bi bi-list-check me-2"></i>Voir mes sessions
+                    </a>
+                    <a href="{% url 'liste_etudiants' %}" class="btn btn-outline-gold mb-2">
+                        <i class="bi bi-people me-2"></i>Liste des étudiants
+                    </a>
+                    <a href="{% url 'presence_list' %}" class="btn btn-outline-gold">
+                        <i class="bi bi-clipboard-check me-2"></i>Voir les présences
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
