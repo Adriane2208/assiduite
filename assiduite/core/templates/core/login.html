@@ -1,0 +1,290 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Assiduité+</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --midnight-blue: #0A1931;
+            --dark-blue: #185ADB;
+            --gold: #FFC107;
+            --light-gold: #FFD700;
+            --white: #FFFFFF;
+            --light-gray: #F8F9FA;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, var(--dark-blue) 100%);
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('/static/images/background.jpg') no-repeat center center;
+            background-size: cover;
+            filter: blur(2px);
+            z-index: -1;
+        }
+        
+        .auth-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 1.5rem;
+            box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .auth-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.4);
+        }
+        
+        .auth-header {
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, var(--dark-blue) 100%);
+            color: var(--white);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 4px solid var(--gold);
+        }
+        
+        .auth-body {
+            padding: 2rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+            background-color: rgba(255, 255, 255, 1);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--midnight-blue);
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-gold {
+            background-color: var(--gold);
+            color: var(--midnight-blue);
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn-gold:hover {
+            background-color: var(--light-gold);
+            color: var(--midnight-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .role-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .role-option {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            background-color: var(--light-gray);
+            border: 2px solid transparent;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .role-option:hover {
+            background-color: rgba(255, 193, 7, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .role-option.active {
+            background-color: var(--gold);
+            border-color: var(--gold);
+            color: var(--midnight-blue);
+            font-weight: 600;
+        }
+        
+        .role-option i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .alert-error {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #e74a3b;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #6c757d;
+        }
+        
+        .register-link a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Fond d'écran avec flou -->
+    <div class="background-overlay"></div>
+    
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2><i class="bi bi-geo-alt-fill me-2"></i>Assiduité+</h2>
+            <p class="mb-0">Connectez-vous à votre compte</p>
+        </div>
+        
+        <div class="auth-body">
+            {% if error %}
+            <div class="alert-error">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            <form method="POST">
+                {% csrf_token %}  <!-- TOKEN CSRF AJOUTÉ -->
+                
+                <!-- Champ email de l'utilisateur -->
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                             placeholder="Votre adresse email" required 
+                             value="{{ request.POST.email }}">
+                </div>
+                
+                <!-- Champ Mot de passe -->
+                <div class="mb-3">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="password" name="password" 
+                           placeholder="Votre mot de passe" required>
+                </div>
+                
+                <!-- Sélecteur de rôle -->
+                <div class="mb-4">
+                    <label class="form-label">Je suis :</label>
+                    <div class="role-selector">
+                        <div class="role-option" data-role="etudiant">
+                            <i class="bi bi-person"></i>
+                            <span>Étudiant</span>
+                        </div>
+                        <div class="role-option" data-role="prof">
+                            <i class="bi bi-person-badge"></i>
+                            <span>Professeur</span>
+                        </div>
+                        <div class="role-option" data-role="admin">
+                            <i class="bi bi-person-gear"></i>
+                            <span>Admin</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="role" name="role" value="">
+                </div>
+                
+                <!-- Bouton de connexion -->
+                <div class="d-grid">
+                    <button type="submit" class="btn-gold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                    </button>
+                </div>
+            </form>
+            
+            <div class="register-link">
+                <p>Vous n'avez pas de compte? <a href="{% url 'register' %}">Inscrivez-vous ici</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Gestion du sélecteur de rôle
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Retirer la classe active de toutes les options
+                document.querySelectorAll('.role-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                
+                // Ajouter la classe active à l'option cliquée
+                this.classList.add('active');
+                
+                // Mettre à jour la valeur du champ caché
+                document.getElementById('role').value = this.getAttribute('data-role');
+            });
+        });
+        
+        // Validation du formulaire
+        
+            
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const role = document.getElementById('role').value;
+            const email = document.getElementById('email').value;
+    
+    // Validation de l'email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        e.preventDefault();
+        alert('Veuillez entrer une adresse email valide');
+        return false;
+    }
+    
+    // Vérifier que le rôle est sélectionné
+    if (!role) {
+        e.preventDefault();
+        alert('Veuillez sélectionner votre rôle');
+        return false;
+    }
+});
+        
+        // Sélectionner automatiquement le rôle étudiant par défaut
+        document.addEventListener('DOMContentLoaded', function() {
+            const studentOption = document.querySelector('.role-option[data-role="etudiant"]');
+            if (studentOption) {
+                studentOption.click();
+            }
+        });
+    </script>
+</body>
+</html>

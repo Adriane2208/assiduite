@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Marquer ma présence{% endblock %}
+
+{% block content %}
+<header>
+  <h1>📍 Marquer ma présence</h1>
+</header>
+
+<div class="container">
+  <div class="card">
+    <form method="POST">
+      {% csrf_token %}
+      <label for="session">Sélectionner la session :</label>
+      <select name="session" class="form-control mb-3">
+        {% for session in sessions %}
+          <option value="{{ session.id }}">{{ session.cours.nom }} — {{ session.date_session }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn-yellow w-100">Valider ma présence</button>
+    </form>
+  </div>
+</div>
+
+<footer>
+  Géolocalisation simulée pour test
+</footer>
+{% endblock %}

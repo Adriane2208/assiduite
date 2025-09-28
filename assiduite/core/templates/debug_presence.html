@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>🐛 Debug Avancé - Statut des Sessions</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5>Informations Temps Réel</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <strong>Date actuelle:</strong> {{ today }}<br>
+                    <strong>Heure actuelle:</strong> {{ current_time|time:"H:i:s" }}
+                </div>
+                <div class="col-md-4">
+                    <strong>Maintenant:</strong> {{ now }}<br>
+                    <strong>Utilisateur:</strong> {{ user.username }} ({{ user.role }})
+                </div>
+                <div class="col-md-4">
+                    <strong>Sessions disponibles:</strong> {{ available_sessions_count }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-warning">
+            <h5>Toutes les Sessions ({{ sessions|length }})</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Cours</th>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Statut</th>
+                        <th>Aujourd'hui</th>
+                        <th>Actif</th>
+                        <th>Dans horaire</th>
+                        <th>Disponible</th>
+                        <th>Salle</th>
+                        <th>Rayon</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sessions %}
+                    <tr class="{% if s.is_available %}table-success{% elif s.is_today %}table-info{% endif %}">
+                        <td>{{ s.id }}</td>
+                        <td>
+                            <strong>{{ s.course }}</strong><br>
+                            <small>Prof: {{ s.professor }}</small>
+                        </td>
+                        <td>{{ s.date }}</td>
+                        <td>
+                            {{ s.start|time:"H:i" }}<br>
+                            à {{ s.end|time:"H:i" }}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if s.status == 'active' %}success{% else %}secondary{% endif %}">
+                                {{ s.status }}
+                            </span>
+                        </td>
+                        <td class="text-center">{% if s.is_today %}✅{% else %}❌{% endif %}</td>
+                        <td class="text-center">{% if s.is_active %}✅{% else %}❌{% endif %}</td>
+                        <td class="text-center">{% if s.is_in_time_range %}✅{% else %}❌{% endif %}</td>
+                        <td class="text-center">
+                            {% if s.is_available %}
+                                <span class="badge bg-success">✅ DISPONIBLE</span>
+                            {% else %}
+                                <span class="badge bg-secondary">❌</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ s.classroom }}</td>
+                        <td>{{ s.radius }}m</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Section pour tester manuellement -->
+    <div class="card mt-4">
+        <div class="card-header bg-primary text-white">
+            <h5>Test Manuel</h5>
+        </div>
+        <div class="card-body">
+            <p>Pour tester manuellement une session, allez sur : 
+                <a href="{% url 'mark_attendance' %}" class="btn btn-sm btn-success">Marquer ma présence</a>
+            </p>
+            
+            <h6>URLs de test :</h6>
+            <ul>
+                <li><a href="{% url 'mark_attendance' %}">Marquer présence</a></li>
+                <li><a href="{% url 'session_list' %}">Liste des sessions</a></li>
+                <li><a href="{% url 'add_session' %}">Créer une session</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

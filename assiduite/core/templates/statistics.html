@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Statistiques Professeur - Assiduité+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <main class="col-md-12">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">Tableau de Bord - Statistiques</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'reports' %}" class="btn btn-gold me-2">
+                        <i class="bi bi-graph-up me-1"></i>Rapports Détaillés
+                    </a>
+                    <a href="{% url 'session_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-list-check me-1"></i>Mes Sessions
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cartes de statistiques principales -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card bg-primary text-white mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="h2">{{ total_sessions|default:0 }}</div>
+                                    <div>Sessions Créées</div>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-calendar-check" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <small>{{ active_sessions|default:0 }} actives</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card bg-success text-white mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="h2">{{ total_students|default:0 }}</div>
+                                    <div>Étudiants</div>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-people" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <small>Total dans le système</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card bg-info text-white mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="h2">{{ today_attendances|default:0 }}</div>
+                                    <div>Présences Aujourd'hui</div>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-clipboard-check" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <small>{% now "d/m/Y" %}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card bg-warning text-dark mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="h2">{{ total_courses|default:0 }}</div>
+                                    <div>Cours</div>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-book" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <small>Mes cours</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Graphiques -->
+                <div class="col-lg-8">
+                    <!-- Statistiques des présences -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Statistiques des Présences</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="attendanceChart" height="250"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Sessions récentes -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Sessions Récentes</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_sessions %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Cours</th>
+                                            <th>Date</th>
+                                            <th>Heure</th>
+                                            <th>Statut</th>
+                                            <th>Présences</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for session in recent_sessions %}
+                                        <tr>
+                                            <td>{{ session.course.name }}</td>
+                                            <td>{{ session.scheduled_date|date:"d/m/Y" }}</td>
+                                            <td>{{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if session.status == 'active' %}success{% elif session.status == 'planned' %}warning{% else %}secondary{% endif %}">
+                                                    {{ session.get_status_display }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">{{ session.present_count }}</span> présent(s)
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'session_detail' session.id %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center">Aucune session récente</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Répartition des statuts -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Répartition des Présences</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <canvas id="pieChart" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Statistiques par cours -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-book me-2"></i>Mes Cours</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if course_stats %}
+                            <div class="list-group list-group-flush">
+                                {% for course in course_stats %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ course.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ course.code }}</small>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">{{ course.session_count }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center">Aucun cours</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Actions rapides -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Actions Rapides</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'add_session' %}" class="btn btn-gold">
+                                    <i class="bi bi-plus-circle me-1"></i>Nouvelle Session
+                                </a>
+                                <a href="{% url 'session_list' %}" class="btn btn-outline-primary">
+                                    <i class="bi bi-list-check me-1"></i>Voir Mes Sessions
+                                </a>
+                                <a href="{% url 'student_list' %}" class="btn btn-outline-success">
+                                    <i class="bi bi-people me-1"></i>Liste des Étudiants
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Données pour les graphiques
+const attendanceData = {
+    present: {{ global_present|default:0 }},
+    late: {{ global_late|default:0 }},
+    absent: {{ global_absent|default:0 }}
+};
+
+const totalAttendances = attendanceData.present + attendanceData.late + attendanceData.absent;
+
+// Graphique en barres
+const barCtx = document.getElementById('attendanceChart').getContext('2d');
+new Chart(barCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Présences', 'Retards', 'Absences'],
+        datasets: [{
+            label: 'Nombre total',
+            data: [attendanceData.present, attendanceData.late, attendanceData.absent],
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+            borderColor: ['#218838', '#e0a800', '#c82333'],
+            borderWidth: 1,
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const value = context.parsed.y;
+                        const percentage = totalAttendances > 0 ? ((value / totalAttendances) * 100).toFixed(1) : 0;
+                        return `${value} présences (${percentage}%)`;
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Nombre de présences' }
+            }
+        }
+    }
+});
+
+// Graphique circulaire
+const pieCtx = document.getElementById('pieChart').getContext('2d');
+new Chart(pieCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Présences', 'Retards', 'Absences'],
+        datasets: [{
+            data: [attendanceData.present, attendanceData.late, attendanceData.absent],
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const value = context.parsed;
+                        const percentage = totalAttendances > 0 ? ((value / totalAttendances) * 100).toFixed(1) : 0;
+                        return `${context.label}: ${value} (${percentage}%)`;
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Animations
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+
+<style>
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+.list-group-item {
+    border: none;
+    padding: 0.75rem 0;
+}
+</style>
+{% endblock %}

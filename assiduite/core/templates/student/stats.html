@@ -1,0 +1,150 @@
+{% extends 'student/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">Mes Statistiques de Présence</h1>
+        <a href="{% url 'dashboard_etudiant' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour au tableau de bord
+        </a>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h3>{{ stats.present_count|default:0 }}</h3>
+                    <p>Présences</p>
+                    <small>{{ present_percentage|default:0 }}%</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-dark bg-warning">
+                <div class="card-body text-center">
+                    <h3>{{ stats.late_count|default:0 }}</h3>
+                    <p>Retards</p>
+                    <small>{{ late_percentage|default:0 }}%</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body text-center">
+                    <h3>{{ stats.absent_count|default:0 }}</h3>
+                    <p>Absences</p>
+                    <small>{{ absent_percentage|default:0 }}%</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <h3>{{ stats.global_presence_rate|default:0 }}%</h3>
+                    <p>Taux de présence</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques par cours -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Statistiques par cours</h5>
+        </div>
+        <div class="card-body">
+            {% if course_stats %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Cours</th>
+                                <th>Présences</th>
+                                <th>Retards</th>
+                                <th>Absences</th>
+                                <th>Total</th>
+                                <th>Taux de présence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for course in course_stats %}
+                            <tr>
+                                <td>
+                                    <strong>{{ course.course_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ course.course_code }}</small>
+                                </td>
+                                <td class="text-success">{{ course.present }}</td>
+                                <td class="text-warning">{{ course.late }}</td>
+                                <td class="text-danger">{{ course.absent }}</td>
+                                <td><strong>{{ course.total }}</strong></td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-success" style="width: {{ course.presence_rate }}%">
+                                            {{ course.presence_rate }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-book fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Aucune donnée de présence disponible pour vos cours</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Dernières présences -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Dernières présences</h5>
+        </div>
+        <div class="card-body">
+            {% if recent_attendances %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Cours</th>
+                                <th>Statut</th>
+                                <th>Heure</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attendance in recent_attendances %}
+                            <tr>
+                                <td>{{ attendance.session.scheduled_date|date:"d/m/Y" }}</td>
+                                <td>
+                                    <strong>{{ attendance.session.course.name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ attendance.session.course.code }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge {% if attendance.status == 'present' %}bg-success{% elif attendance.status == 'late' %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ attendance.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ attendance.check_in_time|time:"H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Aucune présence enregistrée</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,865 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assiduité+ - Créer une Session</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --midnight-blue: #0A1931;
+            --dark-blue: #185ADB;
+            --gold: #FFC107;
+            --light-gold: #FFD700;
+            --white: #FFFFFF;
+            --light-gray: #F8F9FA;
+            --dark-gray: #5A5C69;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--midnight-blue);
+        }
+        
+        /* Navigation */
+        .navbar {
+            background-color: var(--midnight-blue) !important;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--midnight-blue) 10%, var(--dark-blue) 100%);
+            color: var(--white);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar .nav-item {
+            margin-bottom: 0.25rem;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--white);
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--white);
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Cartes */
+        .card {
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, var(--dark-blue) 100%);
+            color: var(--white);
+            border-radius: 0.75rem 0.75rem 0 0 !important;
+            border: none;
+            font-weight: 600;
+        }
+        
+        /* Boutons */
+        .btn-gold {
+            background-color: var(--gold);
+            color: var(--midnight-blue);
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-gold:hover {
+            background-color: var(--light-gold);
+            color: var(--midnight-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-outline-gold {
+            background-color: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline-gold:hover {
+            background-color: var(--gold);
+            color: var(--midnight-blue);
+            transform: translateY(-2px);
+        }
+        
+        /* Formulaires */
+        .form-control, .form-select {
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--midnight-blue);
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Messages Django */
+        .alert {
+            border-radius: 0.75rem;
+            border: none;
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Style pour le formulaire Django */
+        .django-form-row {
+            margin-bottom: 1.5rem;
+        }
+        
+        .django-form-label {
+            font-weight: 600;
+            color: var(--midnight-blue);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .django-form-errors {
+            color: #e74a3b;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .django-form-help {
+            color: var(--dark-gray);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        /* Géolocalisation */
+        .geolocation-status {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        
+        .geolocation-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .geolocation-error {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        
+        .geolocation-waiting {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+
+        /* Barre de recherche cours */
+        .course-search-results {
+            position: absolute;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 0.5rem;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            width: 100%;
+            display: none;
+        }
+        
+        .course-option {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .course-option:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .course-option:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre de navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dashboard_prof' %}">
+                <i class="bi bi-geo-alt-fill me-2"></i>Assiduité+
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-badge me-1"></i> {{ user.get_full_name|default:user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Structure principale -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard_prof' %}">
+                                <i class="bi bi-speedometer2 me-2"></i>
+                                Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{% url 'add_session' %}">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Créer une session
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'session_list' %}">
+                                <i class="bi bi-list-check me-2"></i>
+                                Mes sessions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'student_list' %}">
+                                <i class="bi bi-people me-2"></i>
+                                Mes étudiants
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'statistics' %}">
+                                <i class="bi bi-graph-up me-2"></i>
+                                Statistiques
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'past_sessions' %}">
+                                <i class="bi bi-calendar-week me-2"></i>
+                                Sessions passées
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'reports' %}">
+                                <i class="bi bi-journal-text me-2"></i>
+                                Rapports
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Contenu principal -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <!-- Messages Django -->
+                {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="bi 
+                                {% if message.tags == 'success' %}bi-check-circle-fill
+                                {% elif message.tags == 'error' %}bi-exclamation-circle-fill
+                                {% elif message.tags == 'warning' %}bi-exclamation-triangle-fill
+                                {% else %}bi-info-circle-fill{% endif %} 
+                                me-2"></i>
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Affichage des erreurs de formulaire -->
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <h6>Erreurs dans le formulaire :</h6>
+                    <ul class="mb-0">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li><strong>{{ field }}:</strong> {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- En-tête de page -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                    <h1 class="h2">Créer une session d'appel</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a href="{% url 'session_list' %}" class="btn btn-outline-gold me-2">
+                            <i class="bi bi-arrow-left me-1"></i>Retour aux sessions
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Formulaire de création de session -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card animate-fadeIn mb-4">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-geo-alt me-2"></i>Nouvelle session d'appel</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <!-- Barre de recherche ajoutée (icône + bouton) -->
+                                            <div class="django-form-row">
+                                                <label class="django-form-label">Rechercher un cours</label>
+                                                <div class="input-group mb-2">
+                                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                                    <input type="text" id="course-search" class="form-control" placeholder="Tapez le nom du cours...">
+                                                </div>
+                                                <div id="course-search-results" class="course-search-results"></div>
+                                            </div>
+
+                                            <!-- Champ Cours existant -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.course.id_for_label }}" class="django-form-label">
+                                                    Cours existant *
+                                                </label>
+                                                {{ form.course }}
+                                                {% if form.course.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.course.errors }}
+                                                </div>
+                                                {% endif %}
+                                                <div class="django-form-help">
+                                                    Sélectionnez un cours existant dans la liste
+                                                </div>
+                                            </div>
+
+                                            <!-- Champ Cours manuel -->
+                                            <div class="django-form-row">
+                                                <label for="course_name_manual" class="django-form-label">
+                                                    Nom du cours (manuel)
+                                                </label>
+                                                <input type="text" class="form-control" id="course_name_manual" name="course_name_manual" 
+                                                       placeholder="Si le cours n'existe pas encore">
+                                                <div class="django-form-help">
+                                                    Utilisez ce champ si vous voulez créer un cours rapidement
+                                                </div>
+                                            </div>
+
+                                            <!-- Champ Salle -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.classroom.id_for_label }}" class="django-form-label">
+                                                    Salle {% if form.classroom.field.required %}<span class="text-danger">*</span>{% endif %}
+                                                </label>
+                                                {{ form.classroom }}
+                                                {% if form.classroom.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.classroom.errors }}
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <!-- Champ Date -->
+                                                    <div class="django-form-row">
+                                                        <label for="{{ form.scheduled_date.id_for_label }}" class="django-form-label">
+                                                            Date {% if form.scheduled_date.field.required %}<span class="text-danger">*</span>{% endif %}
+                                                        </label>
+                                                        {{ form.scheduled_date }}
+                                                        {% if form.scheduled_date.errors %}
+                                                        <div class="django-form-errors">
+                                                            {{ form.scheduled_date.errors }}
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <!-- Champ Heure de début -->
+                                                    <div class="django-form-row">
+                                                        <label for="{{ form.start_time.id_for_label }}" class="django-form-label">
+                                                            Heure de début {% if form.start_time.field.required %}<span class="text-danger">*</span>{% endif %}
+                                                        </label>
+                                                        {{ form.start_time }}
+                                                        {% if form.start_time.errors %}
+                                                        <div class="django-form-errors">
+                                                            {{ form.start_time.errors }}
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Champ Heure de fin -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.end_time.id_for_label }}" class="django-form-label">
+                                                    Heure de fin {% if form.end_time.field.required %}<span class="text-danger">*</span>{% endif %}
+                                                </label>
+                                                {{ form.end_time }}
+                                                {% if form.end_time.errors %}
+                                                <div class="django-form-errors">
+                                                    {{ form.end_time.errors }}
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <!-- Champ Géolocalisation -->
+                                            <div class="django-form-row">
+                                                <label class="django-form-label">
+                                                    Géolocalisation (Optionnelle)
+                                                </label>
+                                                <div class="border rounded-3 p-3 text-center mb-3" style="background-color: #f8f9fa; min-height: 200px;">
+                                                    <i class="bi bi-geo-alt-fill text-primary" style="font-size: 3rem;"></i>
+                                                    <p class="mt-2">Cliquez pour capturer votre position actuelle</p>
+                                                    
+                                                    <button type="button" class="btn btn-gold mt-2" id="capture-location-btn-fixed">
+                                                        <i class="bi bi-geo-alt me-1"></i>Capturer la position
+                                                    </button>
+                                                    
+                                                    <div id="geolocation-status" class="geolocation-status geolocation-waiting mt-3">
+                                                        <i class="bi bi-info-circle me-1"></i>Position non capturée (optionnel)
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="django-form-row">
+                                                        <label for="id_latitude" class="django-form-label">
+                                                            Latitude
+                                                        </label>
+                                                        <input type="number" name="latitude" id="id_latitude" class="form-control" 
+                                                               step="0.000001" value="0.0" readonly>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="django-form-row">
+                                                        <label for="id_longitude" class="django-form-label">
+                                                            Longitude
+                                                        </label>
+                                                        <input type="number" name="longitude" id="id_longitude" class="form-control" 
+                                                               step="0.000001" value="0.0" readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- CHAMP RAYON DÉTERMINÉ PAR LE PROFESSEUR -->
+                                            <div class="django-form-row">
+                                                <label for="id_radius" class="django-form-label">
+                                                    Rayon de tolérance (mètres)
+                                                </label>
+                                                <div class="input-group">
+                                                    <input type="number" name="radius" id="id_radius" 
+                                                           class="form-control" value="50" min="10" max="1000">
+                                                    <span class="input-group-text">mètres</span>
+                                                </div>
+                                                <div class="django-form-help">
+                                                    <small id="radius-help" class="text-muted">
+                                                        Détermine la distance maximale autorisée pour que les étudiants puissent marquer leur présence
+                                                    </small>
+                                                </div>
+                                                
+                                                <!-- Suggestions de rayon selon la précision -->
+                                                <div id="radius-suggestions" class="mt-2" style="display: none;">
+                                                    <small>Suggestions selon la précision :</small>
+                                                    <div class="btn-group btn-group-sm mt-1" role="group">
+                                                        <button type="button" class="btn btn-outline-primary" data-radius="50">Strict (50m)</button>
+                                                        <button type="button" class="btn btn-outline-primary" data-radius="100">Standard (100m)</button>
+                                                        <button type="button" class="btn btn-outline-primary" data-radius="200">Large (200m)</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Champ Statut -->
+                                            <div class="django-form-row">
+                                                <label for="{{ form.status.id_for_label }}" class="django-form-label">
+                                                    Statut de la session
+                                                </label>
+                                                {{ form.status }}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-end mt-4">
+                                        <a href="{% url 'session_list' %}" class="btn btn-outline-gold me-2">
+                                            <i class="bi bi-x-circle me-1"></i>Annuler
+                                        </a>
+                                        <button type="submit" class="btn btn-gold">
+                                            <i class="bi bi-check-circle me-1"></i>Créer la session
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+// Initialisation des champs cachés s'ils n'existent pas
+function initializeHiddenFields() {
+    const form = document.querySelector('form');
+    if (!document.getElementById('id_latitude')) {
+        const latField = document.createElement('input');
+        latField.type = 'hidden';
+        latField.name = 'latitude';
+        latField.id = 'id_latitude';
+        latField.value = '0.0';
+        form.appendChild(latField);
+    }
+    if (!document.getElementById('id_longitude')) {
+        const lngField = document.createElement('input');
+        lngField.type = 'hidden';
+        lngField.name = 'longitude';
+        lngField.id = 'id_longitude';
+        lngField.value = '0.0';
+        form.appendChild(lngField);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    console.log('DOM chargé - Initialisation du formulaire');
+    initializeHiddenFields();
+    
+    const captureBtn = document.getElementById("capture-location-btn-fixed");
+    const status = document.getElementById("geolocation-status");
+    const radiusField = document.getElementById("id_radius");
+    const radiusSuggestions = document.getElementById("radius-suggestions");
+    const radiusHelp = document.getElementById("radius-help");
+
+    if (!captureBtn) {
+        console.error('Bouton de capture non trouvé');
+        return;
+    }
+
+    function getGeoFields() {
+        let latField = document.getElementById("id_latitude");
+        let lngField = document.getElementById("id_longitude");
+
+        const form = document.querySelector('form');
+        
+        if (!latField) {
+            latField = document.createElement('input');
+            latField.type = 'number';
+            latField.name = 'latitude';
+            latField.id = 'id_latitude';
+            latField.value = '0.0';
+            latField.readOnly = true;
+            latField.className = 'form-control';
+            form.appendChild(latField);
+        }
+        
+        if (!lngField) {
+            lngField = document.createElement('input');
+            lngField.type = 'number';
+            lngField.name = 'longitude';
+            lngField.id = 'id_longitude';
+            lngField.value = '0.0';
+            lngField.readOnly = true;
+            lngField.className = 'form-control';
+            form.appendChild(lngField);
+        }
+
+        return { latField, lngField };
+    }
+
+    captureBtn.addEventListener("click", function () {
+        const { latField, lngField } = getGeoFields();
+
+        if (status) {
+            status.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Capture de la position en cours...';
+            status.className = 'geolocation-status geolocation-waiting mt-3';
+        }
+
+        const options = {
+            enableHighAccuracy: true,
+            timeout: 30000,
+            maximumAge: 0
+        };
+
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                const accuracy = pos.coords.accuracy;
+
+                // Capturer les coordonnées du professeur
+                latField.value = parseFloat(lat.toFixed(6));
+                lngField.value = parseFloat(lng.toFixed(6));
+
+                // SUGGÉRER UN RAYON SELON LA PRÉCISION
+                suggestOptimalRadius(accuracy);
+
+                if (status) {
+                    let precisionLevel = "";
+                    if (accuracy <= 50) {
+                        precisionLevel = "Très élevée (GPS précis)";
+                    } else if (accuracy <= 100) {
+                        precisionLevel = "Élevée (GPS)";
+                    } else if (accuracy <= 500) {
+                        precisionLevel = "Moyenne (WiFi)";
+                    } else {
+                        precisionLevel = "Basse (géoloc IP)";
+                    }
+
+                    status.innerHTML = `
+                        <i class="bi bi-check-circle me-1"></i>Position capturée! (Optionnel)
+                        <br><small>Lat: ${latField.value}, Lng: ${lngField.value}</small>
+                        <br><small>Précision: ${Math.round(accuracy)} m (${precisionLevel})</small>
+                    `;
+                    status.className = 'geolocation-status geolocation-success mt-3';
+                }
+
+                console.log("Position professeur capturée:", {
+                    latitude: latField.value,
+                    longitude: lngField.value,
+                    accuracy: accuracy + " m"
+                });
+            },
+            function (err) {
+                let message = "Erreur lors de la géolocalisation";
+                switch(err.code) {
+                    case 1: message = "Permission refusée"; break;
+                    case 2: message = "Position indisponible"; break;
+                    case 3: message = "Délai dépassé"; break;
+                }
+                
+                if (status) {
+                    status.innerHTML = `<i class="bi bi-x-circle me-1"></i>${message} - La session peut quand même être créée`;
+                    status.className = 'geolocation-status geolocation-waiting mt-3';
+                }
+            },
+            options
+        );
+    });
+
+    // Fonction pour suggérer un rayon optimal
+    function suggestOptimalRadius(accuracy) {
+        if (!radiusField || !radiusSuggestions) return;
+
+        // Afficher les suggestions
+        radiusSuggestions.style.display = 'block';
+        
+        let suggestionText = "";
+        let defaultRadius = 50;
+
+        if (accuracy <= 50) {
+            suggestionText = "Précision excellente - Rayon strict recommandé";
+            defaultRadius = 50;
+        } else if (accuracy <= 100) {
+            suggestionText = "Bonne précision - Rayon standard recommandé";
+            defaultRadius = 100;
+        } else if (accuracy <= 500) {
+            suggestionText = "Précision moyenne - Rayon large recommandé";
+            defaultRadius = 200;
+        } else {
+            suggestionText = "Précision faible - Rayon très large nécessaire";
+            defaultRadius = 500;
+        }
+
+        // Mettre à jour l'aide
+        if (radiusHelp) {
+            radiusHelp.innerHTML = `
+                ${suggestionText}
+                <br><strong>Les étudiants devront être dans ce rayon pour marquer leur présence</strong>
+            `;
+        }
+
+        // Définir une valeur par défaut
+        radiusField.value = defaultRadius;
+
+        // Gérer les clics sur les boutons de suggestion
+        const suggestionButtons = radiusSuggestions.querySelectorAll('button[data-radius]');
+        suggestionButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const suggestedRadius = this.getAttribute('data-radius');
+                radiusField.value = suggestedRadius;
+                
+                // Mettre en évidence le bouton sélectionné
+                suggestionButtons.forEach(btn => btn.classList.remove('btn-primary', 'active'));
+                this.classList.add('btn-primary', 'active');
+            });
+        });
+    }
+
+    // Validation du formulaire - Géolocalisation devenue optionnelle
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const latField = document.getElementById("id_latitude");
+            const lngField = document.getElementById("id_longitude");
+            
+            // La géolocalisation est maintenant optionnelle
+            // Aucune vérification obligatoire
+            
+            console.log("Session créée avec:", {
+                latitude: latField ? latField.value : 'non définie',
+                longitude: lngField ? lngField.value : 'non définie',
+                radius: radiusField ? radiusField.value + " m" : 'non défini'
+            });
+        });
+    }
+});
+
+//Barre de recherche d'un cours
+document.addEventListener("DOMContentLoaded", function () {
+    // RÉFÉRENCES
+    const courseSearch = document.getElementById('course-search');
+    const searchResults = document.getElementById('course-search-results');
+    const courseSelect = document.getElementById('id_course');
+    
+    if (!courseSearch || !searchResults || !courseSelect) {
+        console.log('Éléments de recherche non trouvés - recherche désactivée');
+        return;
+    }
+
+    // FONCTION DE RECHERCHE AMÉLIORÉE
+    function searchCourses(query) {
+        if (!query || query.length < 2) {
+            searchResults.style.display = 'none';
+            return;
+        }
+        
+        // Récupérer tous les cours disponibles dans le select
+        const courseOptions = Array.from(courseSelect.options);
+        const filteredCourses = courseOptions.filter(option => 
+            option.text && option.text.toLowerCase().includes(query.toLowerCase())
+        );
+        
+        // Afficher les résultats
+        if (filteredCourses.length > 0) {
+            searchResults.innerHTML = filteredCourses.map(option => 
+                `<div class="course-option" data-value="${option.value}">
+                    <strong>${highlightMatch(option.text, query)}</strong>
+                </div>`
+            ).join('');
+            searchResults.style.display = 'block';
+        } else {
+            searchResults.innerHTML = '<div class="course-option text-muted">Aucun cours trouvé</div>';
+            searchResults.style.display = 'block';
+        }
+    }
+    
+    // FONCTION POUR SURlIGNER LES RÉSULTATS
+    function highlightMatch(text, query) {
+        const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+        return text.replace(regex, '<mark>$1</mark>');
+    }
+    
+    // ÉCHAPPER LES CARACTÈRES SPÉCIAUX POUR REGEX
+    function escapeRegex(string) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    
+    // ÉVÉNEMENTS
+    courseSearch.addEventListener('input', function() {
+        searchCourses(this.value.trim());
+    });
+    
+    courseSearch.addEventListener('focus', function() {
+        if (this.value.trim().length >= 2) {
+            searchCourses(this.value.trim());
+        }
+    });
+    
+    // GESTION DU CLIC SUR UN RÉSULTAT
+    searchResults.addEventListener('click', function(e) {
+        const courseOption = e.target.closest('.course-option');
+        if (courseOption) {
+            const courseValue = courseOption.getAttribute('data-value');
+            
+            // Sélectionner le cours dans la liste déroulante
+            courseSelect.value = courseValue;
+            
+            // Mettre à jour la recherche avec le texte complet
+            const selectedOption = courseSelect.options[courseSelect.selectedIndex];
+            courseSearch.value = selectedOption.text;
+            searchResults.style.display = 'none';
+            
+            console.log('Cours sélectionné:', selectedOption.text);
+        }
+    });
+    
+    // MASQUER LES RÉSULTATS QUAND ON CLIC AILLEURS
+    document.addEventListener('click', function(e) {
+        if (!courseSearch.contains(e.target) && !searchResults.contains(e.target)) {
+            searchResults.style.display = 'none';
+        }
+    });
+});
+    </script>
+</body>
+</html>

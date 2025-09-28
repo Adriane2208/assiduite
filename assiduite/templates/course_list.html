@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des cours{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2>Cours disponibles</h2>
+    <ul>
+      {% for cours in cours_list %}
+      <li>{{ cours.nom }} — {{ cours.professeur }}</li>
+      {% empty %}
+      <li>Aucun cours enregistré.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

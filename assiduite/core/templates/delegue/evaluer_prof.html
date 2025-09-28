@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Évaluation du Professeur - Assiduité+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>
+                        Évaluation du Professeur
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Évaluez le professeur pour la session du {{ session.scheduled_date }} 
+                        ({{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }})
+                    </div>
+
+                    <h5 class="mb-3">Session: {{ session.get_course_name }}</h5>
+                    <p class="text-muted">Professeur: {{ session.professor.get_full_name }}</p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Ponctualité</label>
+                            <div class="d-flex justify-content-between">
+                                {% for value, label in form.ponctualite.field.choices %}
+                                    {% if value %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="ponctualite" 
+                                               id="ponctualite{{ value }}" value="{{ value }}"
+                                               {% if form.ponctualite.value == value %}checked{% endif %}>
+                                        <label class="form-check-label" for="ponctualite{{ value }}">
+                                            {{ value }}
+                                        </label>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>Très insatisfaisant</span>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Préparation du cours</label>
+                            <div class="d-flex justify-content-between">
+                                {% for value, label in form.preparation_cours.field.choices %}
+                                    {% if value %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="preparation_cours" 
+                                               id="preparation{{ value }}" value="{{ value }}"
+                                               {% if form.preparation_cours.value == value %}checked{% endif %}>
+                                        <label class="form-check-label" for="preparation{{ value }}">
+                                            {{ value }}
+                                        </label>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>Très insatisfaisant</span>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Qualité d'enseignement</label>
+                            <div class="d-flex justify-content-between">
+                                {% for value, label in form.qualite_enseignement.field.choices %}
+                                    {% if value %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="qualite_enseignement" 
+                                               id="qualite{{ value }}" value="{{ value }}"
+                                               {% if form.qualite_enseignement.value == value %}checked{% endif %}>
+                                        <label class="form-check-label" for="qualite{{ value }}">
+                                            {{ value }}
+                                        </label>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>Très insatisfaisant</span>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" name="respect_horaire" 
+                                   id="respect_horaire" {% if form.respect_horaire.value %}checked{% endif %}>
+                            <label class="form-check-label" for="respect_horaire">
+                                Le professeur a respecté la plage horaire
+                            </label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="commentaires" class="form-label">Commentaires (optionnel)</label>
+                            <textarea class="form-control" id="commentaires" name="commentaires" 
+                                      rows="4" placeholder="Vos observations sur cette session...">{{ form.commentaires.value|default:'' }}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'dashboard_delegue' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Retour
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check me-1"></i> Soumettre l'évaluation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

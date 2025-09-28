@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Espace Étudiant{% endblock %}
+
+{% block content %}
+<header>
+  <h1>👨‍🎓 Espace Étudiant</h1>
+</header>
+
+<div class="container text-center">
+  <p>Bienvenue dans votre tableau de bord étudiant.</p>
+  <a href="{% url 'mark_presence' %}" class="btn-yellow">Marquer ma présence</a>
+  <a href="{% url 'stats_etudiant' %}" class="btn-yellow">Voir mes statistiques</a>
+</div>
+
+<footer>
+  Connecté en tant qu’étudiant
+</footer>
+{% endblock %}

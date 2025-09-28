@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Profil de {{ student.get_full_name }} - Assiduité+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <main class="col-md-12">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Profil de l'étudiant</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+                    </a>
+                </div>
+            </div>
+
+            <!-- Carte d'information de l'étudiant -->
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Informations personnelles</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <i class="bi bi-person-circle" style="font-size: 4rem; color: #0A1931;"></i>
+                            </div>
+                            <h4>{{ student.get_full_name|default:student.username }}</h4>
+                            <p class="text-muted">@{{ student.username }}</p>
+                            
+                            <div class="row text-start mt-4">
+                                <div class="col-12 mb-2">
+                                    <strong>Email:</strong><br>
+                                    {{ student.email|default:"Non renseigné" }}
+                                </div>
+                                <div class="col-12 mb-2">
+                                    <strong>Rôle:</strong><br>
+                                    <span class="badge bg-primary">{{ student.get_role_display }}</span>
+                                </div>
+                                <div class="col-12">
+                                    <strong>Date d'inscription:</strong><br>
+                                    {{ student.date_joined|date:"d/m/Y" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <!-- Statistiques de présence -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Statistiques de présence</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="h2 text-success">{{ stats.present|default:0 }}</div>
+                                    <small class="text-muted">Présences</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h2 text-warning">{{ stats.late|default:0 }}</div>
+                                    <small class="text-muted">Retards</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h2 text-danger">{{ stats.absent|default:0 }}</div>
+                                    <small class="text-muted">Absences</small>
+                                </div>
+                            </div>
+                            
+                            {% with total=stats.present|add:stats.late|add:stats.absent %}
+                            {% if total > 0 %}
+                            {% widthratio stats.present total 100 as present_percent %}
+                            {% widthratio stats.late total 100 as late_percent %}
+                            {% widthratio stats.absent total 100 as absent_percent %}
+                            
+                            <div class="progress mt-3" style="height: 25px;">
+                                <div class="progress-bar bg-success" style="width: {{ present_percent }}%">
+                                    {{ present_percent }}%
+                                </div>
+                                <div class="progress-bar bg-warning" style="width: {{ late_percent }}%">
+                                    {{ late_percent }}%
+                                </div>
+                                <div class="progress-bar bg-danger" style="width: {{ absent_percent }}%">
+                                    {{ absent_percent }}%
+                                </div>
+                            </div>
+                            <div class="text-center mt-2">
+                                <small class="text-muted">Taux de présence: {% widthratio stats.present|add:stats.late total 100 %}%</small>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-info mt-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Aucune présence enregistrée pour cet étudiant.
+                            </div>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+
+                    <!-- Historique des présences récentes -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Dernières présences</h5>
+                            <span class="badge bg-primary">{{ attendances.count }} enregistrement(s)</span>
+                        </div>
+                        <div class="card-body">
+                            {% if attendances %}
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Cours</th>
+                                            <th>Statut</th>
+                                            <th>Heure</th>
+                                            <th>Session</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for attendance in attendances %}
+                                        <tr>
+                                            <td>{{ attendance.session.scheduled_date|date:"d/m/Y" }}</td>
+                                            <td>{{ attendance.session.get_course_name }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if attendance.status == 'present' %}success{% elif attendance.status == 'late' %}warning{% else %}danger{% endif %}">
+                                                    {{ attendance.get_status_display }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if attendance.check_in_time %}
+                                                {{ attendance.check_in_time|time:"H:i" }}
+                                                {% else %}
+                                                <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'session_detail' attendance.session.id %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i> Voir
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Voir tout l'historique -->
+                            <div class="text-center mt-3">
+                                <a href="{% url 'reports' %}?student={{ student.id }}" class="btn btn-outline-primary">
+                                    <i class="bi bi-graph-up me-1"></i>Voir l'historique complet
+                                </a>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-clipboard-x" style="font-size: 2rem; color: #6c757d;"></i>
+                                <p class="mt-2 mb-0">Aucune présence enregistrée</p>
+                                <small class="text-muted">Cet étudiant n'a pas encore de présence enregistrée.</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques par cours -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-book me-2"></i>Présences par cours</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if course_stats %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Cours</th>
+                                            <th>Présences</th>
+                                            <th>Retards</th>
+                                            <th>Absences</th>
+                                            <th>Total</th>
+                                            <th>Taux de présence</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for stat in course_stats %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ stat.course_name }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ stat.course_code }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success">{{ stat.present }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-warning">{{ stat.late }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-danger">{{ stat.absent }}</span>
+                                            </td>
+                                            <td>
+                                                <strong>{{ stat.total }}</strong>
+                                            </td>
+                                            <td>
+                                                <div class="progress" style="height: 20px; width: 150px;">
+                                                    <div class="progress-bar bg-success" 
+                                                         style="width: {{ stat.presence_rate }}%"
+                                                         title="{{ stat.presence_rate }}%">
+                                                        {{ stat.presence_rate }}%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-book" style="font-size: 2rem; color: #6c757d;"></i>
+                                <p class="mt-2 mb-0">Aucune donnée par cours</p>
+                                <small class="text-muted">Aucune présence enregistrée pour les cours de cet étudiant.</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

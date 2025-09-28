@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Cours - Assiduité+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                <h1 class="h2">Mes Cours</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'add_course' %}" class="btn btn-gold me-2">
+                        <i class="bi bi-plus-circle me-1"></i>Nouveau cours
+                    </a>
+                    <a href="{% url 'add_session' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-calendar-plus me-1"></i>Nouvelle session
+                    </a>
+                </div>
+            </div>
+
+            {% if courses %}
+            <div class="row">
+                {% for course in courses %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ course.code }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title">{{ course.name }}</h6>
+                            <p class="card-text text-muted small">
+                                {{ course.description|default:"Aucune description" }}
+                            </p>
+                            <div class="mb-2">
+                                <span class="badge bg-primary">{{ course.credits }} crédits</span>
+                                <span class="badge bg-{% if course.is_active %}success{% else %}secondary{% endif %}">
+                                    {{ course.is_active|yesno:"Actif,Inactif" }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'add_session' %}?course={{ course.id }}" class="btn btn-sm btn-gold">
+                                <i class="bi bi-plus-circle me-1"></i>Créer session
+                            </a>
+                            <span class="small text-muted float-end">
+                                {{ course.session_set.count }} sessions
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-book" style="font-size: 4rem; color: #6c757d;"></i>
+                <h4 class="mt-3">Aucun cours créé</h4>
+                <p class="text-muted">Commencez par créer votre premier cours pour pouvoir organiser des sessions.</p>
+                <a href="{% url 'add_course' %}" class="btn btn-gold mt-2">
+                    <i class="bi bi-plus-circle me-1"></i>Créer mon premier cours
+                </a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

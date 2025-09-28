@@ -1,0 +1,175 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-4 border-bottom">
+    <h2 class="h3">Tableau de Bord Administrateur</h2>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">Aujourd'hui</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">Semaine</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">Mois</button>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stats-card">
+            <div class="stats-label">Utilisateurs Totaux</div>
+            <div class="stats-number">{{ total_users }}</div>
+            <div class="stats-desc">Dans le système</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stats-card">
+            <div class="stats-label">Étudiants</div>
+            <div class="stats-number">{{ total_students }}</div>
+            <div class="stats-desc">Inscrits</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stats-card">
+            <div class="stats-label">Professeurs</div>
+            <div class="stats-number">{{ total_professors }}</div>
+            <div class="stats-desc">Actifs</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stats-card">
+            <div class="stats-label">Sessions Aujourd'hui</div>
+            <div class="stats-number">{{ today_sessions }}</div>
+            <div class="stats-desc">Planifiées</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Additional Stats -->
+    <div class="col-md-4 mb-4">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <i class="fas fa-chart-pie me-2"></i> Statistiques Globales
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <h4 class="text-primary">{{ total_courses }}</h4>
+                        <small class="text-muted">Cours</small>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <h4 class="text-success">{{ active_sessions }}</h4>
+                        <small class="text-muted">Sessions Actives</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-warning">{{ today_attendances }}</h4>
+                        <small class="text-muted">Présences Aujourd'hui</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-info">87%</h4>
+                        <small class="text-muted">Taux de Présence</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sessions -->
+    <div class="col-md-8 mb-4">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <i class="fas fa-history me-2"></i> Sessions Récentes
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Cours</th>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Salle</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for session in recent_sessions %}
+                            <tr>
+                                <td>
+                                    {% if session.course %}
+                                    <strong>{{ session.course.code }}</strong>
+                                    {% else %}
+                                    <em>{{ session.course_name_manual }}</em>
+                                    {% endif %}
+                                </td>
+                                <td>{{ session.scheduled_date|date:"d/m/Y" }}</td>
+                                <td>{{ session.start_time|time:"H:i" }}</td>
+                                <td>{{ session.classroom }}</td>
+                                <td>
+                                    <span class="badge {% if session.status == 'active' %}bg-success{% elif session.status == 'planned' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                        {{ session.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                                    <br>Aucune session récente
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <i class="fas fa-bolt me-2"></i> Actions Rapides
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    <a href="{% url 'management_users' %}" class="btn btn-gold me-md-2">
+                        <i class="fas fa-user-plus me-1"></i> Gérer Utilisateurs
+                    </a>
+                    <a href="{% url 'management_courses' %}" class="btn btn-gold me-md-2">
+                        <i class="fas fa-book me-1"></i> Voir les Cours
+                    </a>
+                    <a href="{% url 'management_sessions' %}" class="btn btn-gold me-md-2">
+                        <i class="fas fa-clock me-1"></i> Planifier Session
+                    </a>
+                    <a href="{% url 'management_reports' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-file-export me-1"></i> Générer Rapport
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STYLE SUPPLÉMENTAIRE SPÉCIFIQUE AU DASHBOARD -->
+<style>
+    .border-bottom {
+        border-color: #dee2e6 !important;
+    }
+    
+    .stats-card {
+        transition: transform 0.3s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .admin-card-header i {
+        color: #ffd700;
+    }
+</style>
+{% endblock %}

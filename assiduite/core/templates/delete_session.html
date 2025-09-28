@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4>Supprimer la Session</h4>
+                </div>
+                <div class="card-body">
+                    <p>Êtes-vous sûr de vouloir supprimer la session suivante ?</p>
+                    <p><strong>Cours:</strong> {{ session.get_course_name }}</p>
+                    <p><strong>Date:</strong> {{ session.scheduled_date }}</p>
+                    <p><strong>Heure:</strong> {{ session.start_time }} - {{ session.end_time }}</p>
+                    <p><strong>Salle:</strong> {{ session.classroom }}</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'session_list' %}" class="btn btn-secondary">Annuler</a>
+                            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

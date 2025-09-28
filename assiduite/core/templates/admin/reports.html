@@ -1,0 +1,158 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h2>Rapports et Statistiques</h2>
+    <div>
+        <button class="btn btn-gold me-2">
+            <i class="fas fa-file-export me-1"></i> Exporter PDF
+        </button>
+        <button class="btn btn-success">
+            <i class="fas fa-file-excel me-1"></i> Exporter Excel
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Filtres -->
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0">Filtres</h6>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Période</label>
+                        <select class="form-select">
+                            <option>Aujourd'hui</option>
+                            <option>Cette semaine</option>
+                            <option>Ce mois</option>
+                            <option>Ce semestre</option>
+                            <option>Personnalisé</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Cours</label>
+                        <select class="form-select">
+                            <option>Tous les cours</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Professeur</label>
+                        <select class="form-select">
+                            <option>Tous les professeurs</option>
+                            {% for prof in professors %}
+                            <option value="{{ prof.id }}">{{ prof.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-1"></i> Appliquer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="col-md-9">
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body text-center">
+                        <h6>Taux de Présence</h6>
+                        <h3>87%</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <h6>Présents</h6>
+                        <h3>1,248</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h6>Retards</h6>
+                        <h3>156</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger">
+                    <div class="card-body text-center">
+                        <h6>Absents</h6>
+                        <h3>89</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphiques -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">Évolution des Présences</h6>
+            </div>
+            <div class="card-body">
+                <div style="height: 300px; background: #f8f9fa; display: flex; align-items: center; justify-content: center;">
+                    <p class="text-muted">Graphique d'évolution des présences</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau des stats -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0">Statistiques par Cours</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Cours</th>
+                                <th>Présences</th>
+                                <th>Retards</th>
+                                <th>Absences</th>
+                                <th>Taux</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in course_stats %}
+                            <tr>
+                                <td>{{ stat.course_name }}</td>
+                                <td>{{ stat.present }}</td>
+                                <td>{{ stat.late }}</td>
+                                <td>{{ stat.absent }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-success" style="width: {{ stat.attendance_rate }}%">
+                                            {{ stat.attendance_rate }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">Aucune donnée disponible</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - Assiduité+</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --midnight-blue: #0A1931;
+            --dark-blue: #185ADB;
+            --gold: #FFC107;
+            --light-gold: #FFD700;
+            --white: #FFFFFF;
+            --light-gray: #F8F9FA;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, var(--dark-blue) 100%);
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("{% static 'images/background.jpg' %}") no-repeat center center;
+            background-size: cover;
+            filter: blur(2px);
+            z-index: -1;
+        }
+        
+        .auth-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 1.5rem;
+            box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        .auth-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.4);
+        }
+        
+        .auth-header {
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, var(--dark-blue) 100%);
+            color: var(--white);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 4px solid var(--gold);
+        }
+        
+        .auth-body {
+            padding: 2rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+            background-color: rgba(255, 255, 255, 1);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--midnight-blue);
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-gold {
+            background-color: var(--gold);
+            color: var(--midnight-blue);
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn-gold:hover {
+            background-color: var(--light-gold);
+            color: var(--midnight-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .alert-error {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #e74a3b;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #6c757d;
+        }
+        
+        .login-link a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .password-requirements {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Fond d'écran avec flou -->
+    <div class="background-overlay"></div>
+    
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2><i class="bi bi-geo-alt-fill me-2"></i>Assiduité+</h2>
+            <p class="mb-0">Inscription Étudiant</p>
+        </div>
+        
+        <div class="auth-body">
+            {% if error %}
+            <div class="alert-error">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-info-circle me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <!-- Champ caché pour le rôle étudiant -->
+                <input type="hidden" name="role" value="etudiant">
+                
+                <!-- Champ Matricule -->
+                <div class="mb-3">
+                    <label class="form-label">Matricule</label>
+                    <input type="text" name="username" class="form-control" 
+                           value="{% if form_data.username %}{{ form_data.username }}{% endif %}" 
+                           placeholder="Votre matricule étudiant" required>
+                </div>
+                
+                <!-- Champ Prénom -->
+                <div class="mb-3">
+                    <label class="form-label">Prénom</label>
+                    <input type="text" name="prenom" class="form-control" 
+                           value="{% if form_data.prenom %}{{ form_data.prenom }}{% endif %}" 
+                           placeholder="Votre prénom" required>
+                </div>
+                
+                <!-- Champ Nom -->
+                <div class="mb-3">
+                    <label class="form-label">Nom</label>
+                    <input type="text" name="nom" class="form-control" 
+                           value="{% if form_data.nom %}{{ form_data.nom }}{% endif %}" 
+                           placeholder="Votre nom" required>
+                </div>
+                
+                <!-- Champ Email -->
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" 
+                           value="{% if form_data.email %}{{ form_data.email }}{% endif %}" 
+                           placeholder="votre.email@example.com" required>
+                </div>
+                
+                <!-- Champ Mot de passe -->
+                <div class="mb-3">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" name="password1" class="form-control" 
+                           placeholder="Créez un mot de passe sécurisé" required>
+                    <div class="password-requirements">
+                        <small>Au moins 8 caractères - lettres, chiffres et caractères spéciaux</small>
+                    </div>
+                </div>
+                
+                <!-- Confirmation du mot de passe -->
+                <div class="mb-4">
+                    <label class="form-label">Confirmation du mot de passe</label>
+                    <input type="password" name="password2" class="form-control" 
+                           placeholder="Confirmez votre mot de passe" required>
+                </div>
+                
+                <!-- Bouton d'inscription -->
+                <div class="d-grid">
+                    <button type="submit" class="btn-gold">
+                        <i class="bi bi-person-plus me-2"></i>Créer mon compte étudiant
+                    </button>
+                </div>
+            </form>
+            
+            <div class="login-link">
+                <p>Vous avez déjà un compte? <a href="{% url 'login' %}">Connectez-vous ici</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Validation des mots de passe
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            const password1 = document.querySelector('input[name="password1"]').value;
+            const password2 = document.querySelector('input[name="password2"]').value;
+            const matricule = document.querySelector('input[name="username"]').value;
+            
+            if (password1 !== password2) {
+                e.preventDefault();
+                alert('Les mots de passe ne correspondent pas.');
+                return false;
+            }
+            
+            if (password1.length < 8) {
+                e.preventDefault();
+                alert('Le mot de passe doit contenir au moins 8 caractères.');
+                return false;
+            }
+            
+            if (!matricule) {
+                e.preventDefault();
+                alert('Le matricule est obligatoire.');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>

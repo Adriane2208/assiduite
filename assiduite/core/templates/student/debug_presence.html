@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Debug Présence - Données Complètes</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Informations Temps Réel</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Maintenant:</strong> {{ now }}</p>
+            <p><strong>Date:</strong> {{ today }}</p>
+            <p><strong>Heure:</strong> {{ current_time }}</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Statistiques Sessions</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h3>{{ all_sessions_count }}</h3>
+                            <p>Toutes sessions</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ today_sessions_count }}</h3>
+                            <p>Sessions aujourd'hui</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning">
+                        <div class="card-body text-center">
+                            <h3>{{ active_sessions_count }}</h3>
+                            <p>Sessions actives</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3>{{ available_sessions_count }}</h3>
+                            <p>Sessions disponibles</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Détail des Sessions Aujourd'hui ({{ sessions_detail|length }})</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cours</th>
+                        <th>Heure</th>
+                        <th>Statut</th>
+                        <th>Active</th>
+                        <th>Dans horaire</th>
+                        <th>Aujourd'hui</th>
+                        <th>Disponible</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sessions_detail %}
+                    <tr class="{% if s.matches_all_criteria %}table-success{% endif %}">
+                        <td>{{ s.id }}</td>
+                        <td>{{ s.course }}</td>
+                        <td>{{ s.start|time:"H:i" }} - {{ s.end|time:"H:i" }}</td>
+                        <td>
+                            <span class="badge bg-{% if s.status == 'active' %}success{% else %}secondary{% endif %}">
+                                {{ s.status }}
+                            </span>
+                        </td>
+                        <td class="text-center">{% if s.is_active %}✅{% else %}❌{% endif %}</td>
+                        <td class="text-center">{% if s.is_now_in_range %}✅{% else %}❌{% endif %}</td>
+                        <td class="text-center">{% if s.is_today %}✅{% else %}❌{% endif %}</td>
+                        <td class="text-center">{% if s.matches_all_criteria %}✅{% else %}❌{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4>Configuration du profil délégué</h4>
+                </div>
+                <div class="card-body">
+                    <p>Votre compte est configuré comme délégué, mais aucun profil n'est associé.</p>
+                    <p>Veuillez sélectionner votre classe :</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="classe" class="form-label">Classe :</label>
+                            <select class="form-select" id="classe" name="classe" required>
+                                <option value="">Sélectionnez votre classe</option>
+                                {% for classe in classes %}
+                                <option value="{{ classe.id }}">{{ classe.name }} ({{ classe.code }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Créer le profil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

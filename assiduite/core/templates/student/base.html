@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion d'Assiduité - {% block title %}{% if user.role == 'etudiant' %}Étudiant{% elif user.role == 'prof' %}Professeur{% else %}Administration{% endif %}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bleu-nuit: #0a192f;
+            --bleu-fonce: #185ADB;
+            --blanc: #ffffff;
+            --jaune-dore: #ffd700;
+            --jaune-clair: #FFC107;
+            --gris-clair: #f8f9fa;
+            --gris-fonce: #5A5C69;
+        }
+        
+        body {
+            background-color: var(--gris-clair);
+            color: var(--bleu-nuit);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--bleu-nuit) 0%, var(--bleu-fonce) 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand, .nav-link {
+            color: var(--blanc) !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--jaune-dore);
+            border-color: var(--jaune-dore);
+            color: var(--bleu-nuit);
+            font-weight: bold;
+        }
+        
+        .btn-primary:hover {
+            background-color: #e6c300;
+            border-color: #e6c300;
+            color: var(--bleu-nuit);
+        }
+        
+        .btn-gold {
+            background-color: var(--jaune-dore);
+            color: var(--bleu-nuit);
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-gold:hover {
+            background-color: var(--jaune-clair);
+            color: var(--bleu-nuit);
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-outline-gold {
+            background-color: transparent;
+            color: var(--jaune-dore);
+            border: 2px solid var(--jaune-dore);
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline-gold:hover {
+            background-color: var(--jaune-dore);
+            color: var(--bleu-nuit);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--bleu-nuit) 0%, var(--bleu-fonce) 100%);
+            color: var(--blanc);
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: bold;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--bleu-nuit) 10%, var(--bleu-fonce) 100%);
+            color: var(--blanc);
+            min-height: calc(100vh - 56px);
+            position: sticky;
+            top: 56px;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--blanc) !important;
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar .nav-link:hover {
+            background-color: rgba(255, 215, 0, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link.active {
+            background-color: var(--jaune-dore);
+            color: var(--bleu-nuit) !important;
+            font-weight: bold;
+        }
+        
+        .badge-present {
+            background-color: #28a745;
+        }
+        
+        .badge-late {
+            background-color: #ffc107;
+            color: #000;
+        }
+        
+        .badge-absent {
+            background-color: #dc3545;
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .session-card {
+            cursor: pointer;
+        }
+        
+        .geolocation-status {
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        /* Styles pour les formulaires */
+        .form-control, .form-select {
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--jaune-dore);
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+        }
+        
+        .django-form-row {
+            margin-bottom: 1.5rem;
+        }
+        
+        .django-form-label {
+            font-weight: 600;
+            color: var(--bleu-nuit);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .django-form-errors {
+            color: #e74a3b;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% if user.role == 'etudiant' %}{% url 'dashboard_etudiant' %}{% elif user.role == 'prof' %}{% url 'dashboard_prof' %}{% else %}{% url 'index' %}{% endif %}">
+                <i class="fas fa-graduation-cap me-2"></i>Gestion d'Assiduité
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>
+                            {{ user.get_full_name|default:user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% if user.role == 'etudiant' %}
+                            <li><a class="dropdown-item" href="{% url 'stats_etudiant' %}"><i class="fas fa-chart-bar me-2"></i>Mes statistiques</a></li>
+                            <li><a class="dropdown-item" href="{% url 'dashboard_etudiant' %}"><i class="fas fa-history me-2"></i>Mon historique</a></li>
+                            {% elif user.role == 'prof' %}
+                            <li><a class="dropdown-item" href="{% url 'stats_etudiant' %}"><i class="fas fa-chart-bar me-2"></i>Statistiques</a></li>
+                            <li><a class="dropdown-item" href="{% url 'liste_etudiants' %}"><i class="fas fa-users me-2"></i>Mes étudiants</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                            
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar dynamique selon le rôle -->
+            <div class="col-md-3 col-lg-2 sidebar d-md-block p-0">
+                <div class="pt-3">
+                    {% if user.role == 'etudiant' %}
+                    <!-- Sidebar Étudiant -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_etudiant' %}active{% endif %}" href="{% url 'dashboard_etudiant' %}">
+                                <i class="fas fa-tachometer-alt"></i>Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'mark_presence' %}active{% endif %}" href="{% url 'mark_presence' %}">
+                                <i class="fas fa-check-circle"></i>Marquer présence
+                            </a>
+                        </li>
+                      
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'stats' %}active{% endif %}" href="{% url 'stats_etudiant' %}">
+                                <i class="fas fa-chart-pie"></i>Mes statistiques
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    {% elif user.role == 'prof' %}
+                    <!-- Sidebar Professeur -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_prof' %}active{% endif %}" href="{% url 'dashboard_prof' %}">
+                                <i class="bi bi-speedometer2 me-2"></i>Tableau de bord
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'ajouter_session' %}active{% endif %}" href="{% url 'add_session' %}">
+                                <i class="bi bi-plus-circle me-2"></i>Créer une session
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'session_list' %}active{% endif %}" href="{% url 'session_list' %}">
+                                <i class="bi bi-list-check me-2"></i>Mes sessions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'liste_etudiants' %}active{% endif %}" href="{% url 'liste_etudiants' %}">
+                                <i class="bi bi-people me-2"></i>Mes étudiants
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'stats' %}active{% endif %}" href="{% url 'stats_etudiant' %}">
+                                <i class="bi bi-graph-up me-2"></i>Statistiques
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                        <span>Historique</span>
+                    </h6>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'past_sessions' %}active{% endif %}" href="{% url 'past_sessions' %}">
+                                <i class="bi bi-calendar-week me-2"></i>Sessions passées
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'reports' %}">
+                                <i class="bi bi-journal-text me-2"></i>Rapports
+                            </a>
+                        </li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}
+    {% endblock %}
+</body>
+</html>
